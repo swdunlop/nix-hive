@@ -195,7 +195,7 @@ func (inv *Inventory) matchSystems(patterns ...string) ([]string, error) {
 }
 
 // matchInstances identifies unique instances that match the provided patterns.  If no patterns are provided, then
-// each instance is returned.
+// each instance is returned; deploy and push reject an empty pattern list before calling this.
 func (inv *Inventory) matchInstances(patterns ...string) ([]string, error) {
 	rows := make([][]string, 0, len(inv.Instances))
 	for name, cfg := range inv.Instances {

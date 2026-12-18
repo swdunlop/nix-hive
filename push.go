@@ -26,10 +26,13 @@ func init() {
 var pushConcurrency = 1
 
 var pushCmd = &cobra.Command{
-	Use:   `push`,
+	Use:   `push <instance-pattern>...`,
 	Short: `Pushes built systems to stores`,
-	Long:  `Push will transfer NixOS systems to remote stores for deployment.`,
-	RunE:  runPush,
+	Long: `Push will transfer NixOS systems to remote stores for deployment.
+
+At least one instance pattern is required; pass '*' to push to every instance.`,
+	Args: requireInstancePatterns,
+	RunE: runPush,
 }
 
 func runPush(cmd *cobra.Command, args []string) error {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,10 +17,22 @@ func init() {
 }
 
 var deployCmd = &cobra.Command{
-	Use:   `deploy`,
+	Use:   `deploy <instance-pattern>...`,
 	Short: `Deploys systems to NixOS instances`,
-	Long:  `Deploy will build, push and activate systems on NixOS instances.`,
-	RunE:  runDeploy,
+	Long: `Deploy will build, push and activate systems on NixOS instances.
+
+At least one instance pattern is required; pass '*' to deploy to every instance.`,
+	Args: requireInstancePatterns,
+	RunE: runDeploy,
+}
+
+// requireInstancePatterns rejects a command that names no instance.  An empty argument list would otherwise match
+// every instance, so a shell variable that expands to nothing would act on the whole inventory.
+func requireInstancePatterns(cmd *cobra.Command, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf(`%s requires at least one instance pattern; pass '*' to target every instance`, cmd.Name())
+	}
+	return nil
 }
 
 func runDeploy(cmd *cobra.Command, args []string) error {
